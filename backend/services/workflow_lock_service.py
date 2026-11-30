@@ -60,8 +60,10 @@ def compute_inferred_statuses(project: models.Project) -> Dict[str, str]:
                             (hasattr(project, 'cqa_attributes') and project.cqa_attributes and len(project.cqa_attributes) > 0))
             if not has_cqas:
                 try:
-                    from backend.database.session import SessionLocal
-                    from backend.database import models as db_models
+                    try:
+                        from backend.database import SessionLocal, models as db_models
+                    except ImportError:
+                        from database import SessionLocal, models as db_models
                     with SessionLocal() as db_session:
                         has_cqas = db_session.query(db_models.CQAAttribute).filter(db_models.CQAAttribute.project_id == project.id).count() > 0
                 except Exception:
